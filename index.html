@@ -1,0 +1,2576 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CS2 ULTIMATE PORTAL — Всё о Counter-Strike 2</title>
+    <style>
+        /* ===== CSS VARIABLES ===== */
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #111118;
+            --bg-card: rgba(255,255,255,0.03);
+            --border: rgba(255,255,255,0.06);
+            --text-primary: #e0e0e0;
+            --text-secondary: #888;
+            --text-muted: #555;
+            --accent: #ff9500;
+            --accent2: #ff5500;
+            --accent-blue: #00aaff;
+            --accent-green: #00ff00;
+            --cursor-url: none;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f0f0f5;
+            --bg-secondary: #e5e5ea;
+            --bg-card: rgba(0,0,0,0.03);
+            --border: rgba(0,0,0,0.08);
+            --text-primary: #1a1a2e;
+            --text-secondary: #555;
+            --text-muted: #888;
+        }
+
+        /* ===== CUSTOM CURSOR ===== */
+        * { cursor: none !important; }
+
+        .custom-cursor {
+            position: fixed;
+            width: 24px;
+            height: 24px;
+            pointer-events: none;
+            z-index: 99999;
+            transform: translate(-50%, -50%);
+            transition: width 0.15s, height 0.15s, opacity 0.15s;
+        }
+
+        .custom-cursor::before,
+        .custom-cursor::after {
+            content: '';
+            position: absolute;
+            background: #00ff00;
+        }
+
+        .custom-cursor::before {
+            width: 2px; height: 24px;
+            left: 50%; top: 0;
+            transform: translateX(-50%);
+        }
+
+        .custom-cursor::after {
+            width: 24px; height: 2px;
+            top: 50%; left: 0;
+            transform: translateY(-50%);
+        }
+
+        .custom-cursor .dot {
+            position: absolute;
+            width: 4px; height: 4px;
+            background: #ff0000;
+            border-radius: 50%;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .cursor-click {
+            animation: cursorPulse 0.3s ease;
+        }
+
+        @keyframes cursorPulse {
+            0% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.5); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+
+        /* ===== PRELOADER ===== */
+        .preloader {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: #0a0a0f;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100000;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .preloader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .preloader-logo {
+            font-size: 48px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ff9500, #ff5500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            margin-bottom: 30px;
+            animation: pulse 1.5s ease infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .preloader-bar {
+            width: 200px;
+            height: 3px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .preloader-bar-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #ff9500, #ff5500);
+            border-radius: 3px;
+            animation: loadBar 2s ease forwards;
+        }
+
+        @keyframes loadBar {
+            0% { width: 0%; }
+            50% { width: 70%; }
+            100% { width: 100%; }
+        }
+
+        .preloader-text {
+            margin-top: 15px;
+            color: #555;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        /* ===== ANIMATED BACKGROUND ===== */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background:
+                radial-gradient(ellipse at 20% 50%, rgba(255,165,0,0.05) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(0,150,255,0.05) 0%, transparent 50%);
+            z-index: -1;
+            animation: bgPulse 8s ease-in-out infinite alternate;
+        }
+
+        @keyframes bgPulse {
+            0% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* ===== PARTICLES ===== */
+        .particles {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px; height: 2px;
+            background: rgba(255,165,0,0.4);
+            border-radius: 50%;
+            animation: float linear infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-10vh); opacity: 0; }
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(10,10,15,0.9);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,165,0,0.2);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .navbar.scrolled {
+            padding: 10px 40px;
+            box-shadow: 0 5px 30px rgba(0,0,0,0.5);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            background: linear-gradient(135deg, #ff9500, #ff5500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo span {
+            background: linear-gradient(135deg, #00aaff, #0066ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+
+        .nav-center {
+            display: flex;
+            gap: 25px;
+            list-style: none;
+        }
+
+        .nav-center a {
+            color: #aaa;
+            text-decoration: none;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .nav-center a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px; left: 0;
+            width: 0; height: 2px;
+            background: linear-gradient(90deg, #ff9500, #ff5500);
+            transition: width 0.3s ease;
+        }
+
+        .nav-center a:hover { color: #ff9500; }
+        .nav-center a:hover::after { width: 100%; }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Theme toggle */
+        .theme-toggle {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 50px;
+            padding: 8px 12px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255,165,0,0.2);
+            border-color: rgba(255,165,0,0.3);
+        }
+
+        /* Language toggle */
+        .lang-toggle {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 50px;
+            padding: 6px 14px;
+            color: var(--text-primary);
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .lang-toggle:hover {
+            background: rgba(255,165,0,0.2);
+            border-color: rgba(255,165,0,0.3);
+        }
+
+        /* Music toggle */
+        .music-toggle {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 50px;
+            padding: 8px 12px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .music-toggle:hover {
+            background: rgba(255,165,0,0.2);
+        }
+
+        .music-toggle.playing {
+            background: rgba(255,165,0,0.3);
+            border-color: #ff9500;
+            animation: musicPulse 1s ease infinite;
+        }
+
+        @keyframes musicPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255,165,0,0.3); }
+            50% { box-shadow: 0 0 15px 3px rgba(255,165,0,0.2); }
+        }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            gap: 5px;
+        }
+
+        .hamburger span {
+            width: 25px; height: 3px;
+            background: #ff9500;
+            border-radius: 3px;
+            transition: all 0.3s ease;
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 120px 20px 60px;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border: 1px solid rgba(255,165,0,0.3);
+            border-radius: 50px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: #ff9500;
+            margin-bottom: 30px;
+            animation: fadeInDown 1s ease;
+        }
+
+        .hero h1 {
+            font-size: clamp(40px, 8vw, 90px);
+            font-weight: 900;
+            text-transform: uppercase;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            animation: fadeInUp 1s ease 0.2s both;
+        }
+
+        .hero h1 .highlight {
+            background: linear-gradient(135deg, #ff9500, #ff5500, #ff0000);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero h1 .highlight2 {
+            background: linear-gradient(135deg, #00aaff, #0066ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: var(--text-secondary);
+            max-width: 600px;
+            line-height: 1.8;
+            margin-bottom: 40px;
+            animation: fadeInUp 1s ease 0.4s both;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            animation: fadeInUp 1s ease 0.6s both;
+        }
+
+        .btn-primary {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #ff9500, #ff5500);
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-primary:hover::before { left: 100%; }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 40px rgba(255,149,0,0.4);
+        }
+
+        .btn-secondary {
+            padding: 15px 40px;
+            background: transparent;
+            color: var(--text-primary);
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            border-color: #ff9500;
+            color: #ff9500;
+            transform: translateY(-3px);
+        }
+
+        /* ===== STATS BAR ===== */
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            flex-wrap: wrap;
+            padding: 60px 20px;
+            background: var(--bg-card);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .stat-item { text-align: center; }
+
+        .stat-number {
+            font-size: 48px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ff9500, #ff5500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-top: 5px;
+        }
+
+        /* ===== SECTIONS ===== */
+        .section {
+            padding: 100px 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-header h2 {
+            font-size: 42px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+        }
+
+        .section-header h2 .highlight {
+            background: linear-gradient(135deg, #ff9500, #ff5500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+            font-size: 16px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .section-line {
+            width: 60px; height: 3px;
+            background: linear-gradient(90deg, #ff9500, #ff5500);
+            margin: 20px auto;
+            border-radius: 3px;
+        }
+
+        /* ===== CARDS BASE ===== */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 35px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 3px;
+            background: linear-gradient(90deg, #ff9500, #ff5500);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .card:hover::before { transform: scaleX(1); }
+
+        .card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(255,165,0,0.2);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        /* ===== WEAPONS ===== */
+        .weapons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .weapon-icon { font-size: 50px; margin-bottom: 20px; }
+
+        .card h3 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card > p { color: var(--text-secondary); font-size: 14px; line-height: 1.7; }
+
+        .weapon-stats { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+
+        .weapon-stat {
+            padding: 5px 12px;
+            background: rgba(255,165,0,0.1);
+            border-radius: 20px;
+            font-size: 12px;
+            color: #ff9500;
+            font-weight: 600;
+        }
+
+        /* ===== MAPS ===== */
+        .maps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .map-card {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            height: 250px;
+            transition: all 0.4s ease;
+        }
+
+        .map-card:hover {
+            transform: scale(1.03);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .map-bg {
+            width: 100%; height: 100%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 80px;
+        }
+
+        .map-card:nth-child(1) .map-bg { background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460); }
+        .map-card:nth-child(2) .map-bg { background: linear-gradient(135deg, #2d1b00, #4a2c00, #6b3d00); }
+        .map-card:nth-child(3) .map-bg { background: linear-gradient(135deg, #0d2818, #1a4731, #27664a); }
+        .map-card:nth-child(4) .map-bg { background: linear-gradient(135deg, #2d0a0a, #4a1111, #6b1919); }
+        .map-card:nth-child(5) .map-bg { background: linear-gradient(135deg, #1a1a2e, #2d1b4e, #4a1b6e); }
+        .map-card:nth-child(6) .map-bg { background: linear-gradient(135deg, #0a1628, #112240, #1a3358); }
+
+        .map-overlay {
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 100%;
+            padding: 25px;
+            background: linear-gradient(transparent, rgba(0,0,0,0.9));
+        }
+
+        .map-overlay h3 { font-size: 24px; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; color: #fff; }
+        .map-overlay span { font-size: 13px; color: #ff9500; text-transform: uppercase; letter-spacing: 2px; }
+
+        /* ===== RANKS ===== */
+        .ranks-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+        }
+
+        .rank-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 30px 20px;
+            text-align: center;
+            transition: all 0.4s ease;
+        }
+
+        .rank-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255,165,0,0.3);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .rank-icon { font-size: 50px; margin-bottom: 15px; }
+
+        .rank-card h4 { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+        .rank-card p { font-size: 12px; color: var(--text-muted); }
+
+        .elo {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 4px 12px;
+            background: rgba(255,165,0,0.1);
+            color: #ff9500;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* ===== TIPS ===== */
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .tip-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 35px;
+            transition: all 0.4s ease;
+            position: relative;
+        }
+
+        .tip-card:hover { transform: translateY(-5px); border-color: rgba(0,170,255,0.2); }
+
+        .tip-number {
+            position: absolute;
+            top: 20px; right: 20px;
+            font-size: 60px; font-weight: 900;
+            color: rgba(255,255,255,0.03);
+        }
+
+        .tip-card h3 { font-size: 20px; font-weight: 700; margin-bottom: 12px; color: #00aaff; }
+        .tip-card p { color: var(--text-secondary); font-size: 14px; line-height: 1.8; }
+
+        /* ===== PRO SETTINGS TABLE ===== */
+        .pro-table-wrapper {
+            overflow-x: auto;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+        }
+
+        .pro-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-card);
+        }
+
+        .pro-table th {
+            padding: 16px 20px;
+            background: rgba(255,165,0,0.1);
+            color: #ff9500;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .pro-table td {
+            padding: 14px 20px;
+            border-top: 1px solid var(--border);
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .pro-table tr:hover td { background: rgba(255,165,0,0.03); }
+
+        .player-name {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+        }
+
+        .player-avatar {
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px;
+            background: rgba(255,165,0,0.2);
+        }
+
+        /* ===== CROSSHAIR GENERATOR ===== */
+        .crosshair-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 50px;
+            text-align: center;
+        }
+
+        .crosshair-preview {
+            width: 200px; height: 200px;
+            background: #1a1a1a;
+            border-radius: 16px;
+            margin: 30px auto;
+            display: flex; align-items: center; justify-content: center;
+            position: relative;
+        }
+
+        .crosshair { position: relative; width: 60px; height: 60px; }
+
+        .crosshair .line { position: absolute; background: #00ff00; }
+
+        .crosshair .h {
+            width: var(--ch-length, 10px);
+            height: var(--ch-thickness, 2px);
+            top: 50%; transform: translateY(-50%);
+        }
+
+        .crosshair .h.left { right: calc(50% + var(--ch-gap, 4px)); }
+        .crosshair .h.right { left: calc(50% + var(--ch-gap, 4px)); }
+
+        .crosshair .v {
+            height: var(--ch-length, 10px);
+            width: var(--ch-thickness, 2px);
+            left: 50%; transform: translateX(-50%);
+        }
+
+        .crosshair .v.top { bottom: calc(50% + var(--ch-gap, 4px)); }
+        .crosshair .v.bottom { top: calc(50% + var(--ch-gap, 4px)); }
+
+        .crosshair .dot {
+            position: absolute;
+            width: var(--ch-thickness, 2px);
+            height: var(--ch-thickness, 2px);
+            background: #00ff00;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .control-group { text-align: left; }
+
+        .control-group label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .control-group input[type="range"] {
+            width: 100%;
+            -webkit-appearance: none;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            outline: none;
+        }
+
+        .control-group input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px; height: 18px;
+            background: #ff9500;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .control-group input[type="color"] {
+            width: 50px; height: 35px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+        }
+
+        .crosshair-code {
+            margin-top: 25px;
+            padding: 15px 25px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            color: #00ff00;
+            font-size: 13px;
+            word-break: break-all;
+        }
+
+        .copy-btn {
+            margin-top: 15px;
+            padding: 10px 30px;
+            background: linear-gradient(135deg, #ff9500, #ff5500);
+            border: none;
+            border-radius: 25px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255,149,0,0.4);
+        }
+
+        /* ===== BIND GENERATOR ===== */
+        .bind-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 40px;
+        }
+
+        .bind-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .bind-row select,
+        .bind-row input {
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 14px;
+            flex: 1;
+            min-width: 150px;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .bind-row select:focus,
+        .bind-row input:focus { border-color: #ff9500; }
+
+        .bind-row select option { background: #1a1a2e; }
+
+        .bind-output {
+            margin-top: 20px;
+            padding: 15px 25px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            color: #00ff00;
+            font-size: 13px;
+        }
+
+        .popular-binds {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .bind-item {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .bind-item:hover {
+            border-color: rgba(255,165,0,0.3);
+            transform: translateY(-3px);
+        }
+
+        .bind-item h4 { font-size: 14px; margin-bottom: 8px; color: #ff9500; }
+
+        .bind-item code {
+            display: block;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #00ff00;
+            background: rgba(0,0,0,0.3);
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin-top: 8px;
+        }
+
+        .bind-item p { font-size: 12px; color: var(--text-muted); }
+
+        /* ===== AIM TRAINER ===== */
+        .aim-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .aim-arena {
+            width: 100%;
+            height: 400px;
+            background: radial-gradient(circle, #111 0%, #0a0a0a 100%);
+            border: 2px solid rgba(255,165,0,0.2);
+            border-radius: 16px;
+            margin: 30px 0;
+            position: relative;
+            overflow: hidden;
+            cursor: crosshair !important;
+        }
+
+        .aim-target {
+            position: absolute;
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ff0000, #cc0000);
+            box-shadow: 0 0 20px rgba(255,0,0,0.5);
+            cursor: crosshair !important;
+            transition: transform 0.1s ease;
+            animation: targetPop 0.2s ease;
+        }
+
+        @keyframes targetPop {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); }
+        }
+
+        .aim-target::after {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 10px; height: 10px;
+            background: white;
+            border-radius: 50%;
+        }
+
+        .aim-target.hit {
+            animation: targetHit 0.3s ease forwards;
+        }
+
+        @keyframes targetHit {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        .aim-stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .aim-stat h4 { font-size: 32px; font-weight: 900; color: #ff9500; }
+        .aim-stat p { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 2px; }
+
+        .aim-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .aim-btn {
+            padding: 12px 30px;
+            border-radius: 25px;
+            border: none;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .aim-btn.start { background: linear-gradient(135deg, #00cc00, #009900); color: white; }
+        .aim-btn.stop { background: linear-gradient(135deg, #cc0000, #990000); color: white; }
+        .aim-btn.reset { background: rgba(255,255,255,0.1); color: var(--text-primary); border: 1px solid var(--border); }
+
+        .aim-btn:hover { transform: translateY(-2px); }
+
+        /* ===== CASE OPENER ===== */
+        .case-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .case-roulette {
+            width: 100%;
+            max-width: 600px;
+            height: 120px;
+            margin: 30px auto;
+            background: rgba(0,0,0,0.3);
+            border: 2px solid rgba(255,165,0,0.2);
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .case-roulette-track {
+            display: flex;
+            position: absolute;
+            top: 0; left: 0;
+            height: 100%;
+            transition: transform 3s cubic-bezier(0.1, 0.7, 0.2, 1);
+        }
+
+        .case-item {
+            width: 120px; height: 120px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border-right: 1px solid rgba(255,255,255,0.05);
+            font-size: 40px;
+            position: relative;
+        }
+
+        .case-item-name {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-top: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .case-roulette-pointer {
+            position: absolute;
+            top: 0; left: 50%;
+            transform: translateX(-50%);
+            width: 3px; height: 100%;
+            background: #ff9500;
+            z-index: 10;
+            box-shadow: 0 0 15px rgba(255,165,0,0.5);
+        }
+
+        .case-result {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 16px;
+            display: none;
+        }
+
+        .case-result.show { display: block; animation: fadeInUp 0.5s ease; }
+
+        .case-result.consumer { background: rgba(150,150,150,0.1); border: 1px solid #999; }
+        .case-result.industrial { background: rgba(50,120,200,0.1); border: 1px solid #3278c8; }
+        .case-result.milspec { background: rgba(50,50,200,0.1); border: 1px solid #4b69ff; }
+        .case-result.restricted { background: rgba(136,71,255,0.1); border: 1px solid #8847ff; }
+        .case-result.classified { background: rgba(211,44,230,0.1); border: 1px solid #d32ce6; }
+        .case-result.covert { background: rgba(235,75,75,0.1); border: 1px solid #eb4b4b; }
+        .case-result.gold { background: rgba(255,215,0,0.1); border: 1px solid #ffd700; }
+
+        .case-result h3 { font-size: 24px; margin-bottom: 5px; }
+        .case-result p { color: var(--text-muted); font-size: 14px; }
+        .result-icon { font-size: 50px; margin-bottom: 10px; }
+
+        .open-case-btn {
+            padding: 15px 50px;
+            background: linear-gradient(135deg, #ff9500, #ff5500);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-size: 18px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .open-case-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 40px rgba(255,149,0,0.4);
+        }
+
+        .open-case-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ===== DAMAGE CALCULATOR ===== */
+        .dmg-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 40px;
+        }
+
+        .dmg-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .dmg-select {
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+        }
+
+        .dmg-select option { background: #1a1a2e; }
+
+        .dmg-results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .dmg-result-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .dmg-value {
+            font-size: 36px;
+            font-weight: 900;
+            color: #ff5500;
+        }
+
+        .dmg-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 5px;
+        }
+
+        .dmg-kill { color: #00ff00; }
+        .dmg-no-kill { color: #ff5500; }
+
+        /* ===== GRENADE LINEUPS ===== */
+        .nades-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .nade-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .nade-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255,165,0,0.2);
+        }
+
+        .nade-image {
+            height: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+        }
+
+        .nade-card:nth-child(1) .nade-image { background: linear-gradient(135deg, #1a2a1a, #2a3a2a); }
+        .nade-card:nth-child(2) .nade-image { background: linear-gradient(135deg, #2a1a1a, #3a2a2a); }
+        .nade-card:nth-child(3) .nade-image { background: linear-gradient(135deg, #1a1a2a, #2a2a3a); }
+        .nade-card:nth-child(4) .nade-image { background: linear-gradient(135deg, #2a2a1a, #3a3a2a); }
+        .nade-card:nth-child(5) .nade-image { background: linear-gradient(135deg, #2a1a2a, #3a2a3a); }
+        .nade-card:nth-child(6) .nade-image { background: linear-gradient(135deg, #1a2a2a, #2a3a3a); }
+
+        .nade-content {
+            padding: 20px;
+        }
+
+        .nade-type {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .nade-type.smoke { background: rgba(150,150,150,0.2); color: #aaa; }
+        .nade-type.molotov { background: rgba(255,100,0,0.2); color: #ff6400; }
+        .nade-type.flash { background: rgba(255,255,100,0.2); color: #ffff64; }
+        .nade-type.he { background: rgba(255,50,50,0.2); color: #ff3232; }
+
+        .nade-content h4 { font-size: 16px; margin-bottom: 5px; }
+        .nade-content p { font-size: 12px; color: var(--text-muted); }
+
+        /* ===== SKINS GALLERY ===== */
+        .skins-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .skin-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .skin-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .skin-image {
+            height: 180px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 70px;
+        }
+
+        .skin-card:nth-child(1) .skin-image { background: linear-gradient(135deg, #2a1500, #4a2500); }
+        .skin-card:nth-child(2) .skin-image { background: linear-gradient(135deg, #0a1a2a, #1a2a4a); }
+        .skin-card:nth-child(3) .skin-image { background: linear-gradient(135deg, #2a0a2a, #4a1a4a); }
+        .skin-card:nth-child(4) .skin-image { background: linear-gradient(135deg, #1a1a0a, #2a2a1a); }
+        .skin-card:nth-child(5) .skin-image { background: linear-gradient(135deg, #0a2a0a, #1a4a1a); }
+        .skin-card:nth-child(6) .skin-image { background: linear-gradient(135deg, #2a0a0a, #4a1a1a); }
+
+        .skin-info { padding: 20px; }
+        .skin-info h4 { font-size: 16px; margin-bottom: 5px; }
+
+        .skin-rarity {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .skin-rarity.covert { background: rgba(235,75,75,0.2); color: #eb4b4b; }
+        .skin-rarity.classified { background: rgba(211,44,230,0.2); color: #d32ce6; }
+        .skin-rarity.restricted { background: rgba(136,71,255,0.2); color: #8847ff; }
+
+        .skin-price {
+            font-size: 20px;
+            font-weight: 900;
+            color: #00ff00;
+            margin-top: 5px;
+        }
+
+        .skin-wear { font-size: 12px; color: var(--text-muted); }
+
+        /* ===== TOURNAMENT CALENDAR ===== */
+        .tournament-list { display: flex; flex-direction: column; gap: 15px; }
+
+        .tournament-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 25px 30px;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            transition: all 0.4s ease;
+            flex-wrap: wrap;
+        }
+
+        .tournament-card:hover {
+            transform: translateX(10px);
+            border-color: rgba(255,165,0,0.2);
+        }
+
+        .tournament-date {
+            text-align: center;
+            min-width: 60px;
+        }
+
+        .tournament-date .day {
+            font-size: 32px;
+            font-weight: 900;
+            color: #ff9500;
+            line-height: 1;
+        }
+
+        .tournament-date .month {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .tournament-info { flex: 1; }
+        .tournament-info h4 { font-size: 18px; margin-bottom: 5px; }
+        .tournament-info p { font-size: 13px; color: var(--text-muted); }
+
+        .tournament-prize {
+            text-align: right;
+            min-width: 120px;
+        }
+
+        .tournament-prize .amount {
+            font-size: 22px;
+            font-weight: 900;
+            color: #ffd700;
+        }
+
+        .tournament-prize .label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .tournament-status {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .tournament-status.live { background: rgba(255,0,0,0.2); color: #ff4444; animation: livePulse 1s ease infinite; }
+        .tournament-status.upcoming { background: rgba(255,165,0,0.2); color: #ff9500; }
+        .tournament-status.finished { background: rgba(100,100,100,0.2); color: #888; }
+
+        @keyframes livePulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* ===== CHAT ===== */
+        .chat-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            padding: 20px 25px;
+            background: rgba(255,165,0,0.1);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-header h3 { font-size: 18px; }
+
+        .online-count {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #00ff00;
+        }
+
+        .online-dot {
+            width: 8px; height: 8px;
+            background: #00ff00;
+            border-radius: 50%;
+            animation: blink 1.5s ease infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .chat-messages {
+            height: 350px;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .chat-messages::-webkit-scrollbar { width: 5px; }
+        .chat-messages::-webkit-scrollbar-track { background: transparent; }
+        .chat-messages::-webkit-scrollbar-thumb { background: rgba(255,165,0,0.3); border-radius: 5px; }
+
+        .chat-message {
+            display: flex;
+            gap: 10px;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        .msg-avatar {
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            background: rgba(255,165,0,0.2);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .msg-content { flex: 1; }
+
+        .msg-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: #ff9500;
+        }
+
+        .msg-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-top: 3px;
+            line-height: 1.5;
+        }
+
+        .msg-time {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        .chat-input-area {
+            padding: 15px 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            border-radius: 25px;
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+        }
+
+        .chat-input:focus { border-color: #ff9500; }
+
+        .chat-send {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #ff9500, #ff5500);
+            border: none;
+            border-radius: 25px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .chat-send:hover { transform: scale(1.05); }
+
+        /* ===== NEWS ===== */
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .news-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .news-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255,165,0,0.2);
+        }
+
+        .news-image {
+            height: 200px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 60px;
+        }
+
+        .news-card:nth-child(1) .news-image { background: linear-gradient(135deg, #1a0a2e, #2d1b4e); }
+        .news-card:nth-child(2) .news-image { background: linear-gradient(135deg, #0a1a2e, #1b2d4e); }
+        .news-card:nth-child(3) .news-image { background: linear-gradient(135deg, #2e0a0a, #4e1b1b); }
+
+        .news-content { padding: 25px; }
+
+        .news-date {
+            font-size: 12px;
+            color: #ff9500;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .news-content h3 { font-size: 20px; font-weight: 700; margin-bottom: 10px; line-height: 1.4; }
+        .news-content p { color: var(--text-muted); font-size: 14px; line-height: 1.7; }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            padding: 60px 40px 30px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .footer-logo {
+            font-size: 32px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ff9500, #ff5500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 25px 0;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover { color: #ff9500; }
+        .footer p { color: var(--text-muted); font-size: 13px; }
+
+        /* ===== SCROLL TOP ===== */
+        .scroll-top {
+            position: fixed;
+            bottom: 30px; right: 30px;
+            width: 50px; height: 50px;
+            background: linear-gradient(135deg, #ff9500, #ff5500);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 999;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .scroll-top.visible { opacity: 1; visibility: visible; }
+
+        .scroll-top:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(255,149,0,0.4);
+        }
+
+        /* ===== ANIMATIONS ===== */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s ease;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 900px) {
+            .navbar { padding: 12px 20px; }
+            .nav-center {
+                display: none;
+                position: absolute;
+                top: 100%; left: 0;
+                width: 100%;
+                background: rgba(10,10,15,0.98);
+                flex-direction: column;
+                padding: 20px;
+                gap: 15px;
+                border-bottom: 1px solid rgba(255,165,0,0.2);
+            }
+            .nav-center.open { display: flex; }
+            .hamburger { display: flex; }
+            .section { padding: 60px 20px; }
+            .stats-bar { gap: 20px; }
+            .stat-number { font-size: 32px; }
+            .maps-grid, .news-grid, .tips-grid { grid-template-columns: 1fr; }
+            .aim-arena { height: 300px; }
+            .tournament-card { gap: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CUSTOM CURSOR -->
+    <div class="custom-cursor" id="customCursor">
+        <div class="dot"></div>
+    </div>
+
+    <!-- PRELOADER -->
+    <div class="preloader" id="preloader">
+        <div class="preloader-logo">CS2 PORTAL</div>
+        <div class="preloader-bar"><div class="preloader-bar-fill"></div></div>
+        <div class="preloader-text">Загрузка...</div>
+    </div>
+
+    <!-- PARTICLES -->
+    <div class="particles" id="particles"></div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar" id="navbar">
+        <div class="logo">CS<span>2</span> PORTAL</div>
+        <ul class="nav-center" id="navLinks">
+            <li><a href="#weapons">Оружие</a></li>
+            <li><a href="#maps">Карты</a></li>
+            <li><a href="#ranks">Ранги</a></li>
+            <li><a href="#prosettings">Прогеймеры</a></li>
+            <li><a href="#tips">Советы</a></li>
+            <li><a href="#nades">Гранаты</a></li>
+            <li><a href="#crosshair">Прицел</a></li>
+            <li><a href="#binds">Бинды</a></li>
+            <li><a href="#aim">Аим</a></li>
+            <li><a href="#cases">Кейсы</a></li>
+            <li><a href="#damage">Урон</a></li>
+            <li><a href="#skins">Скины</a></li>
+            <li><a href="#tournaments">Турниры</a></li>
+            <li><a href="#chat">Чат</a></li>
+            <li><a href="#news">Новости</a></li>
+        </ul>
+        <div class="nav-right">
+            <button class="music-toggle" id="musicToggle" title="Музыка">🔇</button>
+            <button class="theme-toggle" id="themeToggle" title="Тема">🌙</button>
+            <button class="lang-toggle" id="langToggle">RU</button>
+            <div class="hamburger" id="hamburger">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-badge">🎮 Ultimate CS2 Experience</div>
+        <h1><span class="highlight">Counter</span>-<span class="highlight2">Strike</span><br>Портал</h1>
+        <p>Всё о CS2: гайды, оружие, карты, ранги, кейсы, аим-тренер, настройки прицела и многое другое!</p>
+        <div class="hero-buttons">
+            <a href="#weapons" class="btn-primary">Исследовать</a>
+            <a href="#aim" class="btn-secondary">Тренировка аима</a>
+        </div>
+    </section>
+
+    <!-- STATS BAR -->
+    <div class="stats-bar">
+        <div class="stat-item"><div class="stat-number" data-target="1400000">0</div><div class="stat-label">Игроков онлайн</div></div>
+        <div class="stat-item"><div class="stat-number" data-target="34">0</div><div class="stat-label">Оружий</div></div>
+        <div class="stat-item"><div class="stat-number" data-target="12">0</div><div class="stat-label">Карт</div></div>
+        <div class="stat-item"><div class="stat-number" data-target="18">0</div><div class="stat-label">Рангов</div></div>
+    </div>
+
+    <!-- WEAPONS -->
+    <section class="section" id="weapons">
+        <div class="section-header reveal"><h2>Арсенал <span class="highlight">оружия</span></h2><div class="section-line"></div><p>Лучшее оружие Counter-Strike 2</p></div>
+        <div class="weapons-grid">
+            <div class="card reveal"><div class="weapon-icon">🔫</div><h3>AK-47</h3><p>Легендарная штурмовая винтовка террористов.</p><div class="weapon-stats"><span class="weapon-stat">💰 $2700</span><span class="weapon-stat">💥 36</span><span class="weapon-stat">🎯 30</span></div></div>
+            <div class="card reveal"><div class="weapon-icon">🎯</div><h3>M4A4</h3><p>Основная винтовка контр-террористов.</p><div class="weapon-stats"><span class="weapon-stat">💰 $3100</span><span class="weapon-stat">💥 33</span><span class="weapon-stat">🎯 30</span></div></div>
+            <div class="card reveal"><div class="weapon-icon">🔭</div><h3>AWP</h3><p>Убийственная снайперская винтовка.</p><div class="weapon-stats"><span class="weapon-stat">💰 $4750</span><span class="weapon-stat">💥 115</span><span class="weapon-stat">🎯 10</span></div></div>
+            <div class="card reveal"><div class="weapon-icon">💨</div><h3>Desert Eagle</h3><p>Мощный пистолет с огромным уроном.</p><div class="weapon-stats"><span class="weapon-stat">💰 $700</span><span class="weapon-stat">💥 63</span><span class="weapon-stat">🎯 7</span></div></div>
+            <div class="card reveal"><div class="weapon-icon">⚡</div><h3>USP-S</h3><p>Бесшумный пистолет с глушителем.</p><div class="weapon-stats"><span class="weapon-stat">💰 $200</span><span class="weapon-stat">💥 35</span><span class="weapon-stat">🎯 12</span></div></div>
+            <div class="card reveal"><div class="weapon-icon">🔥</div><h3>Galil AR</h3><p>Бюджетная винтовка для эко-раундов.</p><div class="weapon-stats"><span class="weapon-stat">💰 $1800</span><span class="weapon-stat">💥 30</span><span class="weapon-stat">🎯 35</span></div></div>
+        </div>
+    </section>
+
+    <!-- MAPS -->
+    <section class="section" id="maps">
+        <div class="section-header reveal"><h2>Игровые <span class="highlight">карты</span></h2><div class="section-line"></div><p>Active Duty карты</p></div>
+        <div class="maps-grid">
+            <div class="map-card reveal"><div class="map-bg">🏗️</div><div class="map-overlay"><span>Active Duty</span><h3>Dust 2</h3></div></div>
+            <div class="map-card reveal"><div class="map-bg">🏜️</div><div class="map-overlay"><span>Active Duty</span><h3>Mirage</h3></div></div>
+            <div class="map-card reveal"><div class="map-bg">🌿</div><div class="map-overlay"><span>Active Duty</span><h3>Inferno</h3></div></div>
+            <div class="map-card reveal"><div class="map-bg">☢️</div><div class="map-overlay"><span>Active Duty</span><h3>Nuke</h3></div></div>
+            <div class="map-card reveal"><div class="map-bg">🏰</div><div class="map-overlay"><span>Active Duty</span><h3>Anubis</h3></div></div>
+            <div class="map-card reveal"><div class="map-bg">🌊</div><div class="map-overlay"><span>Active Duty</span><h3>Vertigo</h3></div></div>
+        </div>
+    </section>
+
+    <!-- RANKS -->
+    <section class="section" id="ranks">
+        <div class="section-header reveal"><h2>Система <span class="highlight">рангов</span></h2><div class="section-line"></div><p>CS2 Premier рейтинг</p></div>
+        <div class="ranks-container">
+            <div class="rank-card reveal"><div class="rank-icon">⬜</div><h4>Silver</h4><p>Начальный</p><span class="elo">0-4999</span></div>
+            <div class="rank-card reveal"><div class="rank-icon">🟨</div><h4>Gold Nova</h4><p>Средний</p><span class="elo">5K-10K</span></div>
+            <div class="rank-card reveal"><div class="rank-icon">🟦</div><h4>MG</h4><p>Выше среднего</p><span class="elo">10K-15K</span></div>
+            <div class="rank-card reveal"><div class="rank-icon">🟪</div><h4>LE</h4><p>Продвинутый</p><span class="elo">15K-20K</span></div>
+            <div class="rank-card reveal"><div class="rank-icon">🟥</div><h4>Supreme</h4><p>Профи</p><span class="elo">20K-25K</span></div>
+            <div class="rank-card reveal"><div class="rank-icon">🏆</div><h4>Global</h4><p>Элита</p><span class="elo">25K+</span></div>
+        </div>
+    </section>
+
+    <!-- PRO SETTINGS -->
+    <section class="section" id="prosettings">
+        <div class="section-header reveal"><h2>Настройки <span class="highlight">прогеймеров</span></h2><div class="section-line"></div><p>Сенса, прицел и разрешение топовых игроков</p></div>
+        <div class="pro-table-wrapper reveal">
+            <table class="pro-table">
+                <thead>
+                    <tr><th>Игрок</th><th>Команда</th><th>Сенса</th><th>DPI</th><th>eDPI</th><th>Разрешение</th><th>Прицел</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><div class="player-name"><div class="player-avatar">🇺🇦</div>s1mple</div></td><td>NAVI</td><td>3.09</td><td>400</td><td>1236</td><td>1280×960</td><td>Статик</td></tr>
+                    <tr><td><div class="player-name"><div class="player-avatar">🇫🇷</div>ZywOo</div></td><td>Vitality</td><td>2.0</td><td>400</td><td>800</td><td>1280×960</td><td>Статик</td></tr>
+                    <tr><td><div class="player-name"><div class="player-avatar">🇩🇰</div>device</div></td><td>Astralis</td><td>1.5</td><td>400</td><td>600</td><td>1024×768</td><td>Статик</td></tr>
+                    <tr><td><div class="player-name"><div class="player-avatar">🇧🇦</div>NiKo</div></td><td>G2</td><td>1.38</td><td>400</td><td>552</td><td>1024×768</td><td>Статик</td></tr>
+                    <tr><td><div class="player-name"><div class="player-avatar">🇷🇺</div>donk</div></td><td>Spirit</td><td>1.2</td><td>800</td><td>960</td><td>1280×960</td><td>Статик</td></tr>
+                    <tr><td><div class="player-name"><div class="player-avatar">🇩🇰</div>m0NESY</div></td><td>G2</td><td>1.75</td><td>400</td><td>700</td><td>1280×960</td><td>Статик</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- TIPS -->
+    <section class="section" id="tips">
+        <div class="section-header reveal"><h2>Про <span class="highlight">советы</span></h2><div class="section-line"></div><p>Стань лучше уже сегодня</p></div>
+        <div class="tips-grid">
+            <div class="tip-card reveal"><div class="tip-number">01</div><h3>🎯 Контроль отдачи</h3><p>Изучи паттерны каждого оружия. Тренируйся на Aim Botz и Recoil Master.</p></div>
+            <div class="tip-card reveal"><div class="tip-number">02</div><h3>👂 Звук</h3><p>Определяй позицию врага по шагам. CS2 имеет обновлённый звук.</p></div>
+            <div class="tip-card reveal"><div class="tip-number">03</div><h3>💰 Экономика</h3><p>Правильный баланс покупок — ключ к победе. Eco, force, full buy.</p></div>
+            <div class="tip-card reveal"><div class="tip-number">04</div><h3>🗺️ Позиционирование</h3><p>Играй с преимуществом позиции. Jiggle peek для инфы.</p></div>
+            <div class="tip-card reveal"><div class="tip-number">05</div><h3>💣 Гранаты</h3><p>Выучи раскидки смоков и молотовов на каждой карте.</p></div>
+            <div class="tip-card reveal"><div class="tip-number">06</div><h3>🧠 Тимплей</h3><p>Коммуникация и трейды важнее индивидуального скилла.</p></div>
+        </div>
+    </section>
+
+    <!-- GRENADE LINEUPS -->
+    <section class="section" id="nades">
+        <div class="section-header reveal"><h2>Раскидки <span class="highlight">гранат</span></h2><div class="section-line"></div><p>Лучшие гранаты для каждой карты</p></div>
+        <div class="nades-grid">
+            <div class="nade-card reveal"><div class="nade-image">💨</div><div class="nade-content"><span class="nade-type smoke">Smoke</span><h4>Dust2 — Мид-дверь</h4><p>Смок из Т-спавна на мид-дверь за 2 секунды</p></div></div>
+            <div class="nade-card reveal"><div class="nade-image">🔥</div><div class="nade-content"><span class="nade-type molotov">Molotov</span><h4>Mirage — Вудс</h4><p>Молотов на вудс с Т-рампы для выкуривания</p></div></div>
+            <div class="nade-card reveal"><div class="nade-image">⚡</div><div class="nade-content"><span class="nade-type flash">Flash</span><h4>Inferno — Банана</h4><p>Попап-флешка через стену на банану</p></div></div>
+            <div class="nade-card reveal"><div class="nade-image">💨</div><div class="nade-content"><span class="nade-type smoke">Smoke</span><h4>Mirage — CT</h4><p>Смок на CT из Т-спавна через крышу</p></div></div>
+            <div class="nade-card reveal"><div class="nade-image">💥</div><div class="nade-content"><span class="nade-type he">HE</span><h4>Nuke — Рампа</h4><p>HE граната на рампу для урона скоплению</p></div></div>
+            <div class="nade-card reveal"><div class="nade-image">🔥</div><div class="nade-content"><span class="nade-type molotov">Molotov</span><h4>Inferno — Кар</h4><p>Молотов на кар с банана при пуше</p></div></div>
+        </div>
+    </section>
+
+    <!-- CROSSHAIR GENERATOR -->
+    <section class="section" id="crosshair">
+        <div class="section-header reveal"><h2>Генератор <span class="highlight">прицела</span></h2><div class="section-line"></div><p>Создай свой идеальный прицел</p></div>
+        <div class="crosshair-section reveal">
+            <div class="crosshair-preview" id="crosshairPreview">
+                <div class="crosshair" id="crosshairEl">
+                    <div class="line h left"></div><div class="line h right"></div>
+                    <div class="line v top"></div><div class="line v bottom"></div>
+                    <div class="dot"></div>
+                </div>
+            </div>
+            <div class="controls-grid">
+                <div class="control-group"><label>Длина: <span id="lengthVal">10</span>px</label><input type="range" id="chLength" min="2" max="30" value="10"></div>
+                <div class="control-group"><label>Толщина: <span id="thicknessVal">2</span>px</label><input type="range" id="chThickness" min="1" max="8" value="2"></div>
+                <div class="control-group"><label>Промежуток: <span id="gapVal">4</span>px</label><input type="range" id="chGap" min="0" max="15" value="4"></div>
+                <div class="control-group"><label>Цвет</label><input type="color" id="chColor" value="#00ff00"></div>
+            </div>
+            <div class="crosshair-code" id="crosshairCode">cl_crosshairsize 3; cl_crosshairgap -1; cl_crosshairthickness 1;</div>
+            <button class="copy-btn" onclick="copyCrosshair()">📋 Скопировать код</button>
+        </div>
+    </section>
+
+    <!-- BIND GENERATOR -->
+    <section class="section" id="binds">
+        <div class="section-header reveal"><h2>Генератор <span class="highlight">биндов</span></h2><div class="section-line"></div><p>Создай и скопируй свои бинды</p></div>
+        <div class="bind-section reveal">
+            <div class="bind-row">
+                <select id="bindKey">
+                    <option value="">Выбери клавишу...</option>
+                    <option value="mouse4">Mouse4</option><option value="mouse5">Mouse5</option>
+                    <option value="f">F</option><option value="v">V</option><option value="c">C</option>
+                    <option value="x">X</option><option value="z">Z</option><option value="n">N</option>
+                    <option value="kp_plus">Numpad +</option><option value="kp_minus">Numpad -</option>
+                </select>
+                <select id="bindAction">
+                    <option value="">Выбери действие...</option>
+                    <option value='say_team "Rush B!"'>Командный чат: Rush B</option>
+                    <option value='buy ak47; buy m4a1;'>Купить AK/M4</option>
+                    <option value='buy awp;'>Купить AWP</option>
+                    <option value='buy vesthelm; buy vest;'>Купить броню</option>
+                    <option value='buy defuser;'>Купить дефуз</option>
+                    <option value='buy flashbang;'>Купить флешку</option>
+                    <option value='buy smokegrenade;'>Купить смок</option>
+                    <option value='buy molotov; buy incgrenade;'>Купить молотов</option>
+                    <option value='toggle cl_righthand 0 1;'>Сменить руку</option>
+                    <option value='r_cleardecals;'>Очистить кровь</option>
+                    <option value='+jump; -jump;'>Прыжок (для бхопа)</option>
+                </select>
+            </div>
+            <div class="bind-output" id="bindOutput">bind "key" "action"</div>
+            <button class="copy-btn" onclick="copyBind()" style="margin-top: 15px;">📋 Скопировать бинд</button>
+
+            <h3 style="margin-top: 40px; margin-bottom: 15px; font-size: 20px;">🔥 Популярные бинды</h3>
+            <div class="popular-binds">
+                <div class="bind-item" onclick="copyText(this.querySelector('code').textContent)">
+                    <h4>🧹 Очистка крови</h4><p>Убирает следы крови и пуль</p>
+                    <code>bind "n" "r_cleardecals"</code>
+                </div>
+                <div class="bind-item" onclick="copyText(this.querySelector('code').textContent)">
+                    <h4>🤚 Смена руки</h4><p>Переключает оружие между руками</p>
+                    <code>bind "x" "toggle cl_righthand 0 1"</code>
+                </div>
+                <div class="bind-item" onclick="copyText(this.querySelector('code').textContent)">
+                    <h4>💣 Бинд гранат</h4><p>Быстрое переключение гранат</p>
+                    <code>bind "4" "slot6; slot7; slot8; slot9; slot10"</code>
+                </div>
+                <div class="bind-item" onclick="copyText(this.querySelector('code').textContent)">
+                    <h4>🛒 Полная закупка</h4><p>Покупка всего необходимого</p>
+                    <code>bind "kp_plus" "buy ak47; buy m4a1; buy vesthelm; buy defuser; buy smokegrenade; buy flashbang; buy molotov;"</code>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AIM TRAINER -->
+    <section class="section" id="aim">
+        <div class="section-header reveal"><h2>Аим <span class="highlight">тренер</span></h2><div class="section-line"></div><p>Тренируй аим прямо на сайте!</p></div>
+        <div class="aim-section reveal">
+            <div class="aim-arena" id="aimArena"></div>
+            <div class="aim-stats">
+                <div class="aim-stat"><h4 id="aimScore">0</h4><p>Очки</p></div>
+                <div class="aim-stat"><h4 id="aimAccuracy">0%</h4><p>Точность</p></div>
+                <div class="aim-stat"><h4 id="aimTime">30</h4><p>Секунды</p></div>
+                <div class="aim-stat"><h4 id="aimReaction">0ms</h4><p>Реакция</p></div>
+            </div>
+            <div class="aim-controls">
+                <button class="aim-btn start" onclick="startAim()">▶ Старт</button>
+                <button class="aim-btn stop" onclick="stopAim()">⏹ Стоп</button>
+                <button class="aim-btn reset" onclick="resetAim()">🔄 Сброс</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- CASE OPENER -->
+    <section class="section" id="cases">
+        <div class="section-header reveal"><h2>Открытие <span class="highlight">кейсов</span></h2><div class="section-line"></div><p>Попробуй свою удачу!</p></div>
+        <div class="case-section reveal">
+            <div class="case-roulette" id="caseRoulette">
+                <div class="case-roulette-pointer"></div>
+                <div class="case-roulette-track" id="caseTrack"></div>
+            </div>
+            <button class="open-case-btn" id="openCaseBtn" onclick="openCase()">🔑 Открыть кейс — $2.49</button>
+            <div class="case-result" id="caseResult">
+                <div class="result-icon" id="resultIcon"></div>
+                <h3 id="resultName"></h3>
+                <p id="resultRarity"></p>
+                <p id="resultPrice" style="color: #00ff00; font-weight: 700; margin-top: 5px;"></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- DAMAGE CALCULATOR -->
+    <section class="section" id="damage">
+        <div class="section-header reveal"><h2>Калькулятор <span class="highlight">урона</span></h2><div class="section-line"></div><p>Узнай сколько урона наносит оружие</p></div>
+        <div class="dmg-section reveal">
+            <div class="dmg-controls">
+                <select class="dmg-select" id="dmgWeapon" onchange="calcDamage()">
+                    <option value="ak47">AK-47</option>
+                    <option value="m4a4">M4A4</option>
+                    <option value="awp">AWP</option>
+                    <option value="deagle">Desert Eagle</option>
+                    <option value="usps">USP-S</option>
+                    <option value="glock">Glock-18</option>
+                    <option value="galil">Galil AR</option>
+                    <option value="famas">FAMAS</option>
+                </select>
+                <select class="dmg-select" id="dmgArmor" onchange="calcDamage()">
+                    <option value="no">Без брони</option>
+                    <option value="kevlar">Кевлар</option>
+                    <option value="full">Кевлар + Шлем</option>
+                </select>
+                <select class="dmg-select" id="dmgRange" onchange="calcDamage()">
+                    <option value="close">Ближняя дистанция</option>
+                    <option value="mid">Средняя дистанция</option>
+                    <option value="far">Дальняя дистанция</option>
+                </select>
+            </div>
+            <div class="dmg-results" id="dmgResults"></div>
+        </div>
+    </section>
+
+    <!-- SKINS GALLERY -->
+    <section class="section" id="skins">
+        <div class="section-header reveal"><h2>Галерея <span class="highlight">скинов</span></h2><div class="section-line"></div><p>Самые популярные скины CS2</p></div>
+        <div class="skins-grid">
+            <div class="skin-card reveal"><div class="skin-image">🔫</div><div class="skin-info"><span class="skin-rarity covert">Covert</span><h4>AK-47 | Fire Serpent</h4><div class="skin-price">$1,250.00</div><div class="skin-wear">Field-Tested</div></div></div>
+            <div class="skin-card reveal"><div class="skin-image">🔭</div><div class="skin-info"><span class="skin-rarity covert">Covert</span><h4>AWP | Dragon Lore</h4><div class="skin-price">$8,500.00</div><div class="skin-wear">Factory New</div></div></div>
+            <div class="skin-card reveal"><div class="skin-image">🗡️</div><div class="skin-info"><span class="skin-rarity covert">★ Нож</span><h4>Karambit | Fade</h4><div class="skin-price">$2,800.00</div><div class="skin-wear">Factory New</div></div></div>
+            <div class="skin-card reveal"><div class="skin-image">🎯</div><div class="skin-info"><span class="skin-rarity classified">Classified</span><h4>M4A4 | Howl</h4><div class="skin-price">$5,200.00</div><div class="skin-wear">Minimal Wear</div></div></div>
+            <div class="skin-card reveal"><div class="skin-image">💨</div><div class="skin-info"><span class="skin-rarity restricted">Restricted</span><h4>Desert Eagle | Blaze</h4><div class="skin-price">$450.00</div><div class="skin-wear">Factory New</div></div></div>
+            <div class="skin-card reveal"><div class="skin-image">🔥</div><div class="skin-info"><span class="skin-rarity covert">Covert</span><h4>AK-47 | Wild Lotus</h4><div class="skin-price">$6,100.00</div><div class="skin-wear">Field-Tested</div></div></div>
+        </div>
+    </section>
+
+    <!-- TOURNAMENTS -->
+    <section class="section" id="tournaments">
+        <div class="section-header reveal"><h2>Календарь <span class="highlight">турниров</span></h2><div class="section-line"></div><p>Ближайшие события CS2</p></div>
+        <div class="tournament-list">
+            <div class="tournament-card reveal">
+                <div class="tournament-date"><div class="day">15</div><div class="month">Янв</div></div>
+                <div class="tournament-info"><h4>🏆 IEM Katowice 2025</h4><p>Катовице, Польша • LAN • 24 команды</p></div>
+                <div class="tournament-prize"><div class="amount">$1,000,000</div><div class="label">Призовые</div></div>
+                <span class="tournament-status live">🔴 LIVE</span>
+            </div>
+            <div class="tournament-card reveal">
+                <div class="tournament-date"><div class="day">05</div><div class="month">Фев</div></div>
+                <div class="tournament-info"><h4>⭐ BLAST Premier Spring</h4><p>Копенгаген, Дания • LAN • 12 команд</p></div>
+                <div class="tournament-prize"><div class="amount">$425,000</div><div class="label">Призовые</div></div>
+                <span class="tournament-status upcoming">Скоро</span>
+            </div>
+            <div class="tournament-card reveal">
+                <div class="tournament-date"><div class="day">20</div><div class="month">Мар</div></div>
+                <div class="tournament-info"><h4>🏅 PGL Major Copenhagen 2025</h4><p>Копенгаген, Дания • Major • 24 команды</p></div>
+                <div class="tournament-prize"><div class="amount">$1,250,000</div><div class="label">Призовые</div></div>
+                <span class="tournament-status upcoming">Скоро</span>
+            </div>
+            <div class="tournament-card reveal">
+                <div class="tournament-date"><div class="day">01</div><div class="month">Дек</div></div>
+                <div class="tournament-info"><h4>🎮 ESL Pro League S20</h4><p>Мальта • LAN • 24 команды</p></div>
+                <div class="tournament-prize"><div class="amount">$850,000</div><div class="label">Призовые</div></div>
+                <span class="tournament-status finished">Завершён</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- CHAT -->
+    <section class="section" id="chat">
+        <div class="section-header reveal"><h2>Чат <span class="highlight">комьюнити</span></h2><div class="section-line"></div><p>Общайся с другими игроками</p></div>
+        <div class="chat-section reveal">
+            <div class="chat-header">
+                <h3>💬 Чат CS2 Portal</h3>
+                <div class="online-count"><div class="online-dot"></div><span id="onlineCount">247</span> онлайн</div>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="chat-message"><div class="msg-avatar">🎮</div><div class="msg-content"><div class="msg-name">s1mple_fan</div><div class="msg-text">Кто на мираже? Ищу тиму на прем</div><div class="msg-time">2 мин назад</div></div></div>
+                <div class="chat-message"><div class="msg-avatar">🔫</div><div class="msg-content"><div class="msg-name">AWP_Master</div><div class="msg-text">Только что вытащил Dragon Lore из кейса!!! 🎉</div><div class="msg-time">5 мин назад</div></div></div>
+                <div class="chat-message"><div class="msg-avatar">💎</div><div class="msg-content"><div class="msg-name">DiamondRush</div><div class="msg-text">Кто-нибудь смотрит Катовице? NAVI жгут!</div><div class="msg-time">8 мин назад</div></div></div>
+                <div class="chat-message"><div class="msg-avatar">🏆</div><div class="msg-content"><div class="msg-name">Global_Elite</div><div class="msg-text">Подскажите раскидку смока на даст2 мид</div><div class="msg-time">12 мин назад</div></div></div>
+                <div class="chat-message"><div class="msg-avatar">🎯</div><div class="msg-content"><div class="msg-name">HeadshotKing</div><div class="msg-text">Сайт огонь! Аим-тренер тут реально годный 🔥</div><div class="msg-time">15 мин назад</div></div></div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" class="chat-input" id="chatInput" placeholder="Напишите сообщение..." maxlength="200">
+                <button class="chat-send" onclick="sendMessage()">→</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- NEWS -->
+    <section class="section" id="news">
+        <div class="section-header reveal"><h2>Свежие <span class="highlight">новости</span></h2><div class="section-line"></div><p>Последние обновления CS2</p></div>
+        <div class="news-grid">
+            <div class="news-card reveal"><div class="news-image">🎮</div><div class="news-content"><div class="news-date">Январь 2025</div><h3>Новая операция в CS2</h3><p>Valve готовит масштабное обновление с новыми картами и скинами.</p></div></div>
+            <div class="news-card reveal"><div class="news-image">🏆</div><div class="news-content"><div class="news-date">Декабрь 2024</div><h3>IEM Katowice — итоги</h3><p>NAVI победила FaZe в финале 3-1.</p></div></div>
+            <div class="news-card reveal"><div class="news-image">⚙️</div><div class="news-content"><div class="news-date">Ноябрь 2024</div><h3>Обновление Sub-tick</h3><p>Улучшена серверная архитектура и отзывчивость стрельбы.</p></div></div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-logo">CS2 ULTIMATE PORTAL</div>
+        <div class="footer-links">
+            <a href="#weapons">Оружие</a><a href="#maps">Карты</a><a href="#ranks">Ранги</a>
+            <a href="#tips">Советы</a><a href="#crosshair">Прицел</a><a href="#aim">Аим</a>
+            <a href="#cases">Кейсы</a><a href="#skins">Скины</a><a href="#news">Новости</a>
+        </div>
+        <p>© 2025 CS2 Ultimate Portal — Фанатский сайт.</p>
+        <p style="margin-top:10px; color: #333;">Создано с ❤️ для CS2 комьюнити | Не связан с Valve Corporation</p>
+    </footer>
+
+    <!-- SCROLL TOP -->
+    <button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+    <!-- AUDIO (мы создадим программно) -->
+
+    <script>
+        // ===== PRELOADER =====
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('preloader').classList.add('hidden');
+            }, 2200);
+        });
+
+        // ===== CUSTOM CURSOR =====
+        const cursor = document.getElementById('customCursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        document.addEventListener('click', () => {
+            cursor.classList.add('cursor-click');
+            // Play click sound
+            playSound('click');
+            setTimeout(() => cursor.classList.remove('cursor-click'), 300);
+        });
+
+        // ===== SOUND EFFECTS =====
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+
+        function getAudioCtx() {
+            if (!audioCtx) audioCtx = new AudioCtx();
+            return audioCtx;
+        }
+
+        function playSound(type) {
+            try {
+                const ctx = getAudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                if (type === 'click') {
+                    osc.frequency.value = 800;
+                    gain.gain.value = 0.05;
+                    osc.start(); osc.stop(ctx.currentTime + 0.05);
+                } else if (type === 'hit') {
+                    osc.frequency.value = 1200;
+                    gain.gain.value = 0.08;
+                    osc.start(); osc.stop(ctx.currentTime + 0.08);
+                } else if (type === 'miss') {
+                    osc.frequency.value = 200;
+                    gain.gain.value = 0.05;
+                    osc.start(); osc.stop(ctx.currentTime + 0.1);
+                } else if (type === 'win') {
+                    osc.frequency.value = 523;
+                    gain.gain.value = 0.1;
+                    osc.start();
+                    osc.frequency.setValueAtTime(659, ctx.currentTime + 0.1);
+                    osc.frequency.setValueAtTime(784, ctx.currentTime + 0.2);
+                    osc.stop(ctx.currentTime + 0.35);
+                } else if (type === 'case') {
+                    osc.type = 'triangle';
+                    osc.frequency.value = 400;
+                    gain.gain.value = 0.1;
+                    osc.start();
+                    osc.frequency.linearRampToValueAtTime(1200, ctx.currentTime + 0.5);
+                    gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.6);
+                    osc.stop(ctx.currentTime + 0.6);
+                }
+            } catch(e) {}
+        }
+
+        // ===== MUSIC PLAYER =====
+        let musicPlaying = false;
+        let musicOsc, musicGain, musicInterval;
+
+        document.getElementById('musicToggle').addEventListener('click', () => {
+            const btn = document.getElementById('musicToggle');
+            if (!musicPlaying) {
+                startMusic();
+                btn.textContent = '🔊';
+                btn.classList.add('playing');
+                musicPlaying = true;
+            } else {
+                stopMusic();
+                btn.textContent = '🔇';
+                btn.classList.remove('playing');
+                musicPlaying = false;
+            }
+        });
+
+        function startMusic() {
+            try {
+                const ctx = getAudioCtx();
+                musicGain = ctx.createGain();
+                musicGain.gain.value = 0.03;
+                musicGain.connect(ctx.destination);
+
+                const notes = [262, 294, 330, 349, 392, 440, 392, 349, 330, 294];
+                let i = 0;
+
+                musicInterval = setInterval(() => {
+                    const osc = ctx.createOscillator();
+                    osc.type = 'sine';
+                    osc.frequency.value = notes[i % notes.length];
+                    osc.connect(musicGain);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.4);
+                    i++;
+                }, 500);
+            } catch(e) {}
+        }
+
+        function stopMusic() {
+            if (musicInterval) clearInterval(musicInterval);
+        }
+
+        // ===== THEME TOGGLE =====
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            const html = document.documentElement;
+            const btn = document.getElementById('themeToggle');
+            if (html.dataset.theme === 'dark') {
+                html.dataset.theme = 'light';
+                btn.textContent = '☀️';
+            } else {
+                html.dataset.theme = 'dark';
+                btn.textContent = '🌙';
+            }
+        });
+
+        // ===== LANGUAGE TOGGLE =====
+        const languages = ['RU', 'UA', 'EN'];
+        let langIndex = 0;
+        document.getElementById('langToggle').addEventListener('click', () => {
+            langIndex = (langIndex + 1) % languages.length;
+            document.getElementById('langToggle').textContent = languages[langIndex];
+        });
+
+        // ===== PARTICLES =====
+        const particlesEl = document.getElementById('particles');
+        for (let i = 0; i < 50; i++) {
+            const p = document.createElement('div');
+            p.classList.add('particle');
+            p.style.left = Math.random() * 100 + '%';
+            p.style.animationDuration = (Math.random() * 10 + 10) + 's';
+            p.style.animationDelay = Math.random() * 10 + 's';
+            p.style.width = p.style.height = (Math.random() * 3 + 1) + 'px';
+            particlesEl.appendChild(p);
+        }
+
+        // ===== NAVBAR =====
+        const navbar = document.getElementById('navbar');
+        const scrollTopBtn = document.getElementById('scrollTop');
+
+        window.addEventListener('scroll', () => {
+            navbar.classList.toggle('scrolled', window.scrollY > 100);
+            scrollTopBtn.classList.toggle('visible', window.scrollY > 300);
+        });
+
+        document.getElementById('hamburger').addEventListener('click', () => {
+            document.getElementById('navLinks').classList.toggle('open');
+        });
+
+        document.querySelectorAll('.nav-center a').forEach(a => {
+            a.addEventListener('click', () => document.getElementById('navLinks').classList.remove('open'));
+        });
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(a => {
+            a.addEventListener('click', function(e) {
+                e.preventDefault();
+                const t = document.querySelector(this.getAttribute('href'));
+                if (t) t.scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+
+        // ===== COUNTER ANIMATION =====
+        let counterStarted = false;
+        function startCounters() {
+            document.querySelectorAll('.stat-number').forEach(counter => {
+                const target = parseInt(counter.dataset.target);
+                const step = target / 125;
+                let current = 0;
+                const timer = setInterval(() => {
+                    current += step;
+                    if (current >= target) { current = target; clearInterval(timer); }
+                    counter.textContent = target >= 1000000 ? (current / 1000000).toFixed(1) + 'M+' : Math.floor(current).toLocaleString();
+                }, 16);
+            });
+        }
+
+        // ===== REVEAL ON SCROLL =====
+        const revealObs = new IntersectionObserver(entries => {
+            entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('active'); });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+        const statsObs = new IntersectionObserver(entries => {
+            entries.forEach(e => { if (e.isIntersecting && !counterStarted) { counterStarted = true; startCounters(); }});
+        }, { threshold: 0.5 });
+        statsObs.observe(document.querySelector('.stats-bar'));
+
+        // ===== CROSSHAIR GENERATOR =====
+        const chLength = document.getElementById('chLength');
+        const chThickness = document.getElementById('chThickness');
+        const chGap = document.getElementById('chGap');
+        const chColor = document.getElementById('chColor');
+        const crosshairEl = document.getElementById('crosshairEl');
+
+        function updateCrosshair() {
+            crosshairEl.style.setProperty('--ch-length', chLength.value + 'px');
+            crosshairEl.style.setProperty('--ch-thickness', chThickness.value + 'px');
+            crosshairEl.style.setProperty('--ch-gap', chGap.value + 'px');
+            crosshairEl.querySelectorAll('.line, .dot').forEach(el => el.style.background = chColor.value);
+            document.getElementById('lengthVal').textContent = chLength.value;
+            document.getElementById('thicknessVal').textContent = chThickness.value;
+            document.getElementById('gapVal').textContent = chGap.value;
+            const c = chColor.value;
+            document.getElementById('crosshairCode').textContent =
+                `cl_crosshairsize ${(chLength.value/3).toFixed(1)}; cl_crosshairgap ${chGap.value-4}; cl_crosshairthickness ${chThickness.value}; cl_crosshaircolor 5; cl_crosshaircolor_r ${parseInt(c.substr(1,2),16)}; cl_crosshaircolor_g ${parseInt(c.substr(3,2),16)}; cl_crosshaircolor_b ${parseInt(c.substr(5,2),16)};`;
+        }
+
+        [chLength, chThickness, chGap, chColor].forEach(el => el.addEventListener('input', updateCrosshair));
+        updateCrosshair();
+
+        function copyCrosshair() {
+            navigator.clipboard.writeText(document.getElementById('crosshairCode').textContent);
+            event.target.textContent = '✅ Скопировано!';
+            setTimeout(() => event.target.textContent = '📋 Скопировать код', 2000);
+        }
+
+        // ===== BIND GENERATOR =====
+        const bindKey = document.getElementById('bindKey');
+        const bindAction = document.getElementById('bindAction');
+
+        [bindKey, bindAction].forEach(el => el.addEventListener('change', () => {
+            if (bindKey.value && bindAction.value) {
+                document.getElementById('bindOutput').textContent = `bind "${bindKey.value}" "${bindAction.value}"`;
+            }
+        }));
+
+        function copyBind() {
+            navigator.clipboard.writeText(document.getElementById('bindOutput').textContent);
+            event.target.textContent = '✅ Скопировано!';
+            setTimeout(() => event.target.textContent = '📋 Скопировать бинд', 2000);
+        }
+
+        function copyText(text) {
+            navigator.clipboard.writeText(text);
+            alert('✅ Скопировано: ' + text);
+        }
+
+        // ===== AIM TRAINER =====
+        let aimRunning = false, aimScore = 0, aimClicks = 0, aimHits = 0, aimTimer = null, aimTimeLeft = 30;
+        let targetSpawnTime = 0;
+
+        function startAim() {
+            if (aimRunning) return;
+            aimRunning = true;
+            aimScore = 0; aimClicks = 0; aimHits = 0; aimTimeLeft = 30;
+            updateAimStats();
+            spawnTarget();
+            aimTimer = setInterval(() => {
+                aimTimeLeft--;
+                document.getElementById('aimTime').textContent = aimTimeLeft;
+                if (aimTimeLeft <= 0) { stopAim(); playSound('win'); }
+            }, 1000);
+        }
+
+        function stopAim() {
+            aimRunning = false;
+            if (aimTimer) clearInterval(aimTimer);
+            document.getElementById('aimArena').innerHTML = '';
+        }
+
+        function resetAim() {
+            stopAim();
+            aimScore = 0; aimClicks = 0; aimHits = 0; aimTimeLeft = 30;
+            updateAimStats();
+        }
+
+        function spawnTarget() {
+            if (!aimRunning) return;
+            const arena = document.getElementById('aimArena');
+            arena.innerHTML = '';
+            const target = document.createElement('div');
+            target.classList.add('aim-target');
+            const size = 30 + Math.random() * 20;
+            target.style.width = size + 'px';
+            target.style.height = size + 'px';
+            target.style.left = Math.random() * (arena.offsetWidth - size) + 'px';
+            target.style.top = Math.random() * (arena.offsetHeight - size) + 'px';
+            targetSpawnTime = Date.now();
+
+            target.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (!aimRunning) return;
+                aimHits++;
+                aimScore += 10;
+                const reaction = Date.now() - targetSpawnTime;
+                document.getElementById('aimReaction').textContent = reaction + 'ms';
+                target.classList.add('hit');
+                playSound('hit');
+                setTimeout(spawnTarget, 200);
+                updateAimStats();
+            });
+
+            arena.appendChild(target);
+        }
+
+        document.getElementById('aimArena').addEventListener('click', () => {
+            if (aimRunning) {
+                aimClicks++;
+                playSound('miss');
+                updateAimStats();
+            }
+        });
+
+        function updateAimStats() {
+            document.getElementById('aimScore').textContent = aimScore;
+            document.getElementById('aimAccuracy').textContent = aimClicks > 0 ? Math.round((aimHits / (aimClicks + aimHits)) * 100) + '%' : '0%';
+            document.getElementById('aimTime').textContent = aimTimeLeft;
+        }
+
+        // ===== CASE OPENER =====
+        const skins = [
+            { name: 'P250 | Sand Dune', icon: '🔫', rarity: 'consumer', price: '$0.03' },
+            { name: 'MAC-10 | Silver', icon: '🔫', rarity: 'consumer', price: '$0.05' },
+            { name: 'G3SG1 | Jungle Dashed', icon: '🔫', rarity: 'industrial', price: '$0.10' },
+            { name: 'MP7 | Groundwater', icon: '🔫', rarity: 'industrial', price: '$0.12' },
+            { name: 'FAMAS | Colony', icon: '🎯', rarity: 'milspec', price: '$0.50' },
+            { name: 'M4A4 | Magnesium', icon: '🎯', rarity: 'milspec', price: '$1.20' },
+            { name: 'AK-47 | Redline', icon: '🔥', rarity: 'restricted', price: '$12.00' },
+            { name: 'USP-S | Kill Confirmed', icon: '💨', rarity: 'restricted', price: '$25.00' },
+            { name: 'M4A1-S | Hyper Beast', icon: '⚡', rarity: 'classified', price: '$45.00' },
+            { name: 'AWP | Asiimov', icon: '🔭', rarity: 'classified', price: '$65.00' },
+            { name: 'AK-47 | Fire Serpent', icon: '🔥', rarity: 'covert', price: '$1,250.00' },
+            { name: 'AWP | Dragon Lore', icon: '🐉', rarity: 'covert', price: '$8,500.00' },
+            { name: '★ Karambit | Fade', icon: '🗡️', rarity: 'gold', price: '$2,800.00' },
+        ];
+
+        function getRandomSkin() {
+            const rand = Math.random() * 100;
+            if (rand < 0.5) return skins[12]; // gold
+            if (rand < 2) return skins[Math.random() < 0.5 ? 10 : 11]; // covert
+            if (rand < 6) return skins[Math.random() < 0.5 ? 8 : 9]; // classified
+            if (rand < 15) return skins[Math.random() < 0.5 ? 6 : 7]; // restricted
+            if (rand < 35) return skins[Math.random() < 0.5 ? 4 : 5]; // milspec
+            if (rand < 60) return skins[Math.random() < 0.5 ? 2 : 3]; // industrial
+            return skins[Math.random() < 0.5 ? 0 : 1]; // consumer
+        }
+
+        function openCase() {
+            const btn = document.getElementById('openCaseBtn');
+            btn.disabled = true;
+
+            const track = document.getElementById('caseTrack');
+            track.style.transition = 'none';
+            track.style.transform = 'translateX(0)';
+            track.innerHTML = '';
+
+            // Generate 50 items
+            const items = [];
+            for (let i = 0; i < 50; i++) items.push(getRandomSkin());
+
+            // The winning item is at index 40
+            const winner = getRandomSkin();
+            items[40] = winner;
+
+            items.forEach(item => {
+                const div = document.createElement('div');
+                div.classList.add('case-item');
+                div.innerHTML = `<span style="font-size:40px">${item.icon}</span><span class="case-item-name">${item.name.split('|')[0]}</span>`;
+                const colors = { consumer: '#999', industrial: '#3278c8', milspec: '#4b69ff', restricted: '#8847ff', classified: '#d32ce6', covert: '#eb4b4b', gold: '#ffd700' };
+                div.style.borderBottom = `3px solid ${colors[item.rarity]}`;
+                track.appendChild(div);
+            });
+
+            playSound('case');
+
+            setTimeout(() => {
+                const offset = 40 * 120 + 60 - document.getElementById('caseRoulette').offsetWidth / 2;
+                track.style.transition = 'transform 4s cubic-bezier(0.1, 0.7, 0.15, 1)';
+                track.style.transform = `translateX(-${offset}px)`;
+            }, 100);
+
+            setTimeout(() => {
+                const result = document.getElementById('caseResult');
+                result.className = 'case-result show ' + winner.rarity;
+                document.getElementById('resultIcon').textContent = winner.icon;
+                document.getElementById('resultName').textContent = winner.name;
+                const rarityNames = { consumer: 'Consumer Grade', industrial: 'Industrial Grade', milspec: 'Mil-Spec', restricted: 'Restricted', classified: 'Classified', covert: 'Covert', gold: '★ Extraordinary ★' };
+                document.getElementById('resultRarity').textContent = rarityNames[winner.rarity];
+                document.getElementById('resultPrice').textContent = winner.price;
+                playSound('win');
+                btn.disabled = false;
+            }, 4500);
+        }
+
+        // ===== DAMAGE CALCULATOR =====
+        const weaponData = {
+            ak47:   { name: 'AK-47',  base: 36, armorPen: 0.775, headMult: 4, ranges: [1, 0.98, 0.94] },
+            m4a4:   { name: 'M4A4',   base: 33, armorPen: 0.7,   headMult: 4, ranges: [1, 0.97, 0.92] },
+            awp:    { name: 'AWP',    base: 115, armorPen: 0.975, headMult: 4, ranges: [1, 0.99, 0.97] },
+            deagle: { name: 'Deagle', base: 63, armorPen: 0.932, headMult: 4, ranges: [1, 0.93, 0.81] },
+            usps:   { name: 'USP-S',  base: 35, armorPen: 0.505, headMult: 4, ranges: [1, 0.95, 0.86] },
+            glock:  { name: 'Glock',  base: 30, armorPen: 0.47,  headMult: 4, ranges: [1, 0.94, 0.84] },
+            galil:  { name: 'Galil',  base: 30, armorPen: 0.775, headMult: 4, ranges: [1, 0.98, 0.93] },
+            famas:  { name: 'FAMAS',  base: 30, armorPen: 0.7,   headMult: 4, ranges: [1, 0.97, 0.91] },
+        };
+
+        function calcDamage() {
+            const w = weaponData[document.getElementById('dmgWeapon').value];
+            const armor = document.getElementById('dmgArmor').value;
+            const rangeIdx = ['close', 'mid', 'far'].indexOf(document.getElementById('dmgRange').value);
+            const rangeMult = w.ranges[rangeIdx];
+
+            const baseDmg = Math.floor(w.base * rangeMult);
+            const headDmg = Math.floor(w.base * w.headMult * rangeMult);
+
+            let bodyDmg, headDmgFinal;
+            if (armor === 'no') {
+                bodyDmg = baseDmg;
+                headDmgFinal = headDmg;
+            } else {
+                bodyDmg = Math.floor(baseDmg * w.armorPen);
+                headDmgFinal = armor === 'full' ? Math.floor(headDmg * w.armorPen) : headDmg;
+            }
+
+            const bodyKills = Math.ceil(100 / bodyDmg);
+            const headKills = Math.ceil(100 / headDmgFinal);
+
+            document.getElementById('dmgResults').innerHTML = `
+                <div class="dmg-result-card"><div class="dmg-value">${bodyDmg}</div><div class="dmg-label">Урон в тело</div></div>
+                <div class="dmg-result-card"><div class="dmg-value">${headDmgFinal}</div><div class="dmg-label">Урон в голову</div></div>
+                <div class="dmg-result-card"><div class="dmg-value ${bodyKills <= 4 ? 'dmg-kill' : 'dmg-no-kill'}">${bodyKills}</div><div class="dmg-label">Выстрелов в тело</div></div>
+                <div class="dmg-result-card"><div class="dmg-value ${headKills <= 1 ? 'dmg-kill' : 'dmg-no-kill'}">${headKills}</div><div class="dmg-label">Выстрелов в голову</div></div>
+                <div class="dmg-result-card"><div class="dmg-value">${Math.floor(bodyDmg * 1.25)}</div><div class="dmg-label">Урон в живот</div></div>
+                <div class="dmg-result-card"><div class="dmg-value">${Math.floor(bodyDmg * 0.75)}</div><div class="dmg-label">Урон в ноги</div></div>
+            `;
+        }
+        calcDamage();
+
+        // ===== CHAT =====
+        const chatNames = ['CS_Ninja', 'FlickMaster', 'SmokeGod', 'EcoRound', 'BombPlanterX', 'DefuseKing', 'NadeExpert', 'ClutchKing'];
+        const chatMsgs = [
+            'Кто пойдёт на фейсит?', 'GG WP всем!', 'Только что сделал эйс 😎',
+            'Подскажите нормальные бинды', 'Rush B не работает 😂', 'AWP или Scout?',
+            'Сколько у вас эло?', 'Видели новый кейс?', 'НАВИ лучшая команда 🏆',
+            'Тренирую аим каждый день', 'Смок на мид даста топ', 'Играю с 2014 года'
+        ];
+        const chatAvatars = ['🎮', '🔫', '💎', '🏆', '🎯', '⚡', '🔥', '💨'];
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text) return;
+            addChatMessage('Вы', text, '👤');
+            input.value = '';
+
+            // Bot response
+            setTimeout(() => {
+                const name = chatNames[Math.floor(Math.random() * chatNames.length)];
+                const msg = chatMsgs[Math.floor(Math.random() * chatMsgs.length)];
+                const avatar = chatAvatars[Math.floor(Math.random() * chatAvatars.length)];
+                addChatMessage(name, msg, avatar);
+            }, 1500 + Math.random() * 2000);
+        }
+
+        function addChatMessage(name, text, avatar) {
+            const container = document.getElementById('chatMessages');
+            const div = document.createElement('div');
+            div.classList.add('chat-message');
+            div.innerHTML = `<div class="msg-avatar">${avatar}</div><div class="msg-content"><div class="msg-name">${name}</div><div class="msg-text">${text}</div><div class="msg-time">Сейчас</div></div>`;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        document.getElementById('chatInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        // Random online count
+        setInterval(() => {
+            const count = 200 + Math.floor(Math.random() * 100);
+            document.getElementById('onlineCount').textContent = count;
+        }, 5000);
+
+        // Random chat messages
+        setInterval(() => {
+            if (Math.random() > 0.5) {
+                const name = chatNames[Math.floor(Math.random() * chatNames.length)];
+                const msg = chatMsgs[Math.floor(Math.random() * chatMsgs.length)];
+                const avatar = chatAvatars[Math.floor(Math.random() * chatAvatars.length)];
+                addChatMessage(name, msg, avatar);
+            }
+        }, 8000);
+    </script>
+</body>
+</html>
